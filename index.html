@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ふるさと納税 地場産品基準(三号)判定ツール</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .step-section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .required-badge {
+            background: #dc3545;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .optional-badge {
+            background: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .question-note {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #ffc107;
+            background: #fff9e6;
+            padding: 8px 10px;
+            border-radius: 5px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .radio-option.yes input[type="radio"]:checked + label {
+            background: #28a745;
+            border-color: #28a745;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .radio-option.no input[type="radio"]:checked + label {
+            background: #dc3545;
+            border-color: #dc3545;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-group input[type="number"] {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .calculate-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-section {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-section.rank-a {
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+            border: 3px solid #28a745;
+        }
+
+        .result-section.rank-b {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border: 3px solid #ffc107;
+        }
+
+        .result-section.rank-c {
+            background: linear-gradient(135deg, #fab1a0 0%, #ff7675 100%);
+            border: 3px solid #dc3545;
+        }
+
+        .result-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-section.rank-a .result-title {
+            color: #155724;
+        }
+
+        .result-section.rank-b .result-title {
+            color: #856404;
+        }
+
+        .result-section.rank-c .result-title {
+            color: #721c24;
+        }
+
+        .result-content {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .result-details {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-details h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .detail-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-item.pass {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .detail-item.fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .detail-item.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .summary-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .summary-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box h4 {
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #333;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .step-title {
+                font-size: 18px;
+            }
+
+            .radio-group {
+                flex-direction: column;
+            }
+
+            .radio-option {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏔️ ふるさと納税 地場産品基準(三号)判定ツール</h1>
+        <p class="subtitle">各質問に答えて、あなたの返礼品が三号基準を満たしているか確認しましょう</p>
+
+        <!-- STEP 1: 基本条件（必須） -->
+        <div class="step-section">
+            <div class="step-title">
+                <span class="step-badge">STEP 1</span>
+                基本条件（必須項目）
+            </div>
+            <p style="margin-bottom: 20px; color: #666; font-size: 14px;">
+                ⚠️ この3つの質問は<strong>すべて「はい」である必要があります</strong>。1つでも「いいえ」の場合、三号基準の対象外となります。
+            </p>
+
+            <div class="question">
+                <div class="question-text">
+                    Q1-1. 最終加工は自治体内か？
+                    <span class="required-badge">必須</span>
+                </div>
+                <div class="question-note">
+                    最終加工（成形・仕上げ・品質最終確認）を自治体内で行っていますか？
+                </div>
+                <div class="radio-group">
+                    <div class="radio-option yes">
+                        <input type="radio" id="q1-1-yes" name="q1-1" value="yes">
+                        <label for="q1-1-yes">✓ はい</label>
+                    </div>
+                    <div class="radio-option no">
+                        <input type="radio" id="q1-1-no" name="q1-1" value="no">
+                        <label for="q1-1-no">✗ いいえ</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">
+                    Q1-3. 独自の加工があるか？
+                    <span class="required-badge">必須</span>
+                </div>
+                <div class="question-note">
+                    単なる仕入れ・詰め替えではなく、独自の加工・製造・調理を行っていますか?
+                </div>
+                <div class="radio-group">
+                    <div class="radio-option yes">
+                        <input type="radio" id="q1-3-yes" name="q1-3" value="yes">
+                        <label for="q1-3-yes">✓ はい</label>
+                    </div>
+                    <div class="radio-option no">
+                        <input type="radio" id="q1-3-no" name="q1-3" value="no">
+                        <label for="q1-3-no">✗ いいえ</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">
+                    Q1-2. 本店・本社が自治体内か？
+                    <span class="optional-badge">有利要素</span>
+                </div>
+                <div class="question-note">
+                    この返礼品に関する本店・本社機能（利益・企画・管理を行う拠点）は自治体内にありますか？
+                </div>
+                <div class="radio-group">
+                    <div class="radio-option yes">
+                        <input type="radio" id="q1-2-yes" name="q1-2" value="yes">
+                        <label for="q1-2-yes">✓ はい</label>
+                    </div>
+                    <div class="radio-option no">
+                        <input type="radio" id="q1-2-no" name="q1-2" value="no">
+                        <label for="q1-2-no">✗ いいえ</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: 金額入力（必須） -->
+        <div class="step-section">
+            <div class="step-title">
+                <span class="step-badge">STEP 2</span>
+                金額入力（必須項目）
+            </div>
+            <p style="margin-bottom: 20px; color: #666; font-size: 14px;">
+                ⚠️ <strong>区域内価値が50%以上である必要があります</strong>。50%未満の場合、三号基準を満たしません。
+            </p>
+
+            <div class="question">
+                <div class="question-text">
+                    返礼品1個あたりの総調達費用（税抜）
+                    <span class="required-badge">必須</span>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="totalCost" placeholder="例：10000" min="0" step="1">
+                    <label>円</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">
+                    そのうち、自治体外で発生した費用（区域外費用）の合計（税抜）
+                    <span class="required-badge">必須</span>
+                </div>
+                <div class="question-note">
+                    原材料、資材、自治体外工場の人件費・光熱費などの合計
+                </div>
+                <div class="input-group">
+                    <input type="number" id="outsideCost" placeholder="例：4000" min="0" step="1">
+                    <label>円</label>
+                </div>
+            </div>
+
+            <div class="question" style="background: #e8f5e9;">
+                <div class="question-text" style="color: #2e7d32;">
+                    📊 自動計算結果
+                </div>
+                <div style="margin-top: 10px;">
+                    <div class="summary-item">
+                        <span class="summary-label">区域内価値（自動計算）:</span>
+                        <span class="summary-value" id="insideValue">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">区域内価値率:</span>
+                        <span class="summary-value" id="insideRate" style="font-size: 20px; color: #667eea;">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: 証拠資料・運用面 -->
+        <div class="step-section">
+            <div class="step-title">
+                <span class="step-badge">STEP 3</span>
+                証拠資料・運用面（A判定に必要）
+            </div>
+            <p style="margin-bottom: 20px; color: #666; font-size: 14px;">
+                💡 これらの質問は<strong>すべて「はい」でA判定</strong>、一部「いいえ」でもB判定の可能性があります。
+            </p>
+
+            <div class="question">
+                <div class="question-text">
+                    Q6-1. 証拠資料を保存しているか？
+                </div>
+                <div class="question-note">
+                    区域外費用を裏付ける請求書・仕入伝票などの証拠資料を保存していますか？
+                </div>
+                <div class="radio-group">
+                    <div class="radio-option yes">
+                        <input type="radio" id="q6-1-yes" name="q6-1" value="yes">
+                        <label for="q6-1-yes">✓ はい</label>
+                    </div>
+                    <div class="radio-option no">
+                        <input type="radio" id="q6-1-no" name="q6-1" value="no">
+                        <label for="q6-1-no">✗ いいえ</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">
+                    Q6-2. 総務省フォーマットを作成できるか？
+                </div>
+                <div class="question-note">
+                    総務省フォーマットに沿った「調達費／区域外費用」の合計値シートを作成できますか？
+                </div>
+                <div class="radio-group">
+                    <div class="radio-option yes">
+                        <input type="radio" id="q6-2-yes" name="q6-2" value="yes">
+                        <label for="q6-2-yes">✓ はい</label>
+                    </div>
+                    <div class="radio-option no">
+                        <input type="radio" id="q6-2-no" name="q6-2" value="no">
+                        <label for="q6-2-no">✗ いいえ</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">
+                    Q6-3. 価格に上乗せがないか？
+                </div>
+                <div class="question-note">
+                    通常の販売価格と返礼品価格が一致しており、ふるさと納税向けに上乗せしていませんか？
+                </div>
+                <div class="radio-group">
+                    <div class="radio-option yes">
+                        <input type="radio" id="q6-3-yes" name="q6-3" value="yes">
+                        <label for="q6-3-yes">✓ はい（一致・上乗せなし）</label>
+                    </div>
+                    <div class="radio-option no">
+                        <input type="radio" id="q6-3-no" name="q6-3" value="no">
+                        <label for="q6-3-no">✗ いいえ（上乗せあり）</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateResult()">📝 判定結果を見る</button>
+
+        <!-- 判定結果 -->
+        <div id="resultSection" class="result-section">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-content" id="resultContent"></div>
+            
+            <div class="result-details">
+                <h3>📋 詳細チェック項目</h3>
+                <div id="detailsList"></div>
+            </div>
+
+            <div class="summary-box" id="summaryBox"></div>
+
+            <div class="info-box">
+                <h4>💡 次のステップ</h4>
+                <ul id="nextSteps"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // リアルタイム計算
+        document.getElementById('totalCost').addEventListener('input', updateCalculation);
+        document.getElementById('outsideCost').addEventListener('input', updateCalculation);
+
+        function updateCalculation() {
+            const totalCost = parseFloat(document.getElementById('totalCost').value) || 0;
+            const outsideCost = parseFloat(document.getElementById('outsideCost').value) || 0;
+            
+            if (totalCost > 0) {
+                const insideValue = totalCost - outsideCost;
+                const insideRate = (insideValue / totalCost) * 100;
+                
+                document.getElementById('insideValue').textContent = insideValue.toLocaleString() + ' 円';
+                document.getElementById('insideRate').textContent = insideRate.toFixed(1) + ' %';
+                
+                // 50%以上か未満かで色を変える
+                const rateElement = document.getElementById('insideRate');
+                if (insideRate >= 50) {
+                    rateElement.style.color = '#28a745';
+                } else {
+                    rateElement.style.color = '#dc3545';
+                }
+            } else {
+                document.getElementById('insideValue').textContent = '-';
+                document.getElementById('insideRate').textContent = '-';
+            }
+        }
+
+        function calculateResult() {
+            // 入力値取得
+            const finalProcessingInside = document.querySelector('input[name="q1-1"]:checked')?.value === 'yes';
+            const hasOwnProcessing = document.querySelector('input[name="q1-3"]:checked')?.value === 'yes';
+            const hqInside = document.querySelector('input[name="q1-2"]:checked')?.value === 'yes';
+            
+            const totalCost = parseFloat(document.getElementById('totalCost').value) || 0;
+            const outsideCost = parseFloat(document.getElementById('outsideCost').value) || 0;
+            const insideValue = totalCost - outsideCost;
+            const insideRate = totalCost > 0 ? (insideValue / totalCost) * 100 : 0;
+            
+            const hasEvidence = document.querySelector('input[name="q6-1"]:checked')?.value === 'yes';
+            const hasFormat = document.querySelector('input[name="q6-2"]:checked')?.value === 'yes';
+            const noOverPrice = document.querySelector('input[name="q6-3"]:checked')?.value === 'yes';
+
+            // 入力チェック
+            if (!document.querySelector('input[name="q1-1"]:checked') ||
+                !document.querySelector('input[name="q1-3"]:checked') ||
+                !document.querySelector('input[name="q1-2"]:checked') ||
+                totalCost === 0 ||
+                !document.querySelector('input[name="q6-1"]:checked') ||
+                !document.querySelector('input[name="q6-2"]:checked') ||
+                !document.querySelector('input[name="q6-3"]:checked')) {
+                alert('すべての質問に回答し、金額を入力してください。');
+                return;
+            }
+
+            let rank = '';
+            let title = '';
+            let content = '';
+            let detailsHTML = '';
+            let summaryHTML = '';
+            let nextStepsHTML = '';
+
+            // 判定ロジック
+            if (!finalProcessingInside || !hasOwnProcessing) {
+                // C判定: 基本条件不適合
+                rank = 'c';
+                title = '❌ 判定：C（三号の対象外）';
+                content = '<strong>最終加工が自治体外、または独自の加工がないため、三号基準の対象外です。</strong>';
+                
+                detailsHTML = `
+                    <div class="detail-item ${finalProcessingInside ? 'pass' : 'fail'}">
+                        <span class="icon">${finalProcessingInside ? '✓' : '✗'}</span>
+                        Q1-1: 最終加工は自治体内 → ${finalProcessingInside ? 'はい' : 'いいえ（不適合）'}
+                    </div>
+                    <div class="detail-item ${hasOwnProcessing ? 'pass' : 'fail'}">
+                        <span class="icon">${hasOwnProcessing ? '✓' : '✗'}</span>
+                        Q1-3: 独自の加工あり → ${hasOwnProcessing ? 'はい' : 'いいえ（不適合）'}
+                    </div>
+                `;
+                
+                nextStepsHTML = `
+                    <li>三号ではなく、他の類型（一次産品など）での申請を検討してください</li>
+                    <li>または、返礼品構成を見直し、最終加工を自治体内で行う、独自加工を追加するなどの対応が必要です</li>
+                    <li>自治体・中間事業者と相談して、返礼品の再設計を行ってください</li>
+                `;
+                
+            } else if (insideRate < 50) {
+                // C判定: 50%未満
+                rank = 'c';
+                title = '❌ 判定：C（三号不適合の可能性が高い）';
+                content = '<strong>区域内価値が総調達費用の50%未満です。</strong><br>このままでは三号基準を満たしません。';
+                
+                detailsHTML = `
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q1-1: 最終加工は自治体内 → はい
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q1-3: 独自の加工あり → はい
+                    </div>
+                    <div class="detail-item fail">
+                        <span class="icon">✗</span>
+                        区域内価値率: ${insideRate.toFixed(1)}% → 50%未満（不適合）
+                    </div>
+                `;
+                
+                nextStepsHTML = `
+                    <li>原材料の調達先を自治体内に変更できないか検討してください</li>
+                    <li>製造工程を見直し、自治体内での加工割合を増やしてください</li>
+                    <li>製造拠点を自治体内に移転することを検討してください</li>
+                    <li>または、返礼品自体の再設計が必要です</li>
+                    <li>自治体・中間事業者と相談して、区域内価値を50%以上にする方法を探りましょう</li>
+                `;
+                
+            } else if (insideRate >= 50 && hasEvidence && hasFormat && noOverPrice) {
+                // A判定: すべて適合
+                rank = 'a';
+                title = '✅ 判定：A（三号適合の可能性が高い）';
+                content = '<strong>おめでとうございます！数値・証拠ともに三号基準を満たしています。</strong><br>指定申請に十分耐えうる内容です。';
+                
+                detailsHTML = `
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q1-1: 最終加工は自治体内 → はい
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q1-3: 独自の加工あり → はい
+                    </div>
+                    <div class="detail-item ${hqInside ? 'pass' : 'warning'}">
+                        <span class="icon">${hqInside ? '✓' : '⚠'}</span>
+                        Q1-2: 本店・本社が自治体内 → ${hqInside ? 'はい（有利）' : 'いいえ（説明が必要な場合あり）'}
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        区域内価値率: ${insideRate.toFixed(1)}% → 50%以上（適合）
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q6-1: 証拠資料あり → はい
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q6-2: 総務省フォーマット作成可 → はい
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q6-3: 価格上乗せなし → はい
+                    </div>
+                `;
+                
+                nextStepsHTML = `
+                    <li>自治体と詳細を確認のうえ、三号としての指定申請を進めてください</li>
+                    <li>証拠資料（請求書・仕入伝票など）をしっかり保管してください</li>
+                    <li>総務省フォーマットに沿った証明書を作成してください</li>
+                    <li>7月の指定申請に向けて、スケジュールを確認しましょう</li>
+                `;
+                
+            } else {
+                // B判定: 数値はクリアだが書類に課題
+                rank = 'b';
+                title = '⚠️ 判定：B（数値上は三号適合の可能性あり / 追加整理が必要）';
+                content = '<strong>数値上は「区域内価値50%以上」を満たしています。</strong><br>ただし、証拠資料や価格設定、フォーマットなどに整理が必要な項目があります。';
+                
+                detailsHTML = `
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q1-1: 最終加工は自治体内 → はい
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        Q1-3: 独自の加工あり → はい
+                    </div>
+                    <div class="detail-item ${hqInside ? 'pass' : 'warning'}">
+                        <span class="icon">${hqInside ? '✓' : '⚠'}</span>
+                        Q1-2: 本店・本社が自治体内 → ${hqInside ? 'はい' : 'いいえ（説明が必要）'}
+                    </div>
+                    <div class="detail-item pass">
+                        <span class="icon">✓</span>
+                        区域内価値率: ${insideRate.toFixed(1)}% → 50%以上（適合）
+                    </div>
+                    <div class="detail-item ${hasEvidence ? 'pass' : 'warning'}">
+                        <span class="icon">${hasEvidence ? '✓' : '⚠'}</span>
+                        Q6-1: 証拠資料あり → ${hasEvidence ? 'はい' : 'いいえ（要整備）'}
+                    </div>
+                    <div class="detail-item ${hasFormat ? 'pass' : 'warning'}">
+                        <span class="icon">${hasFormat ? '✓' : '⚠'}</span>
+                        Q6-2: 総務省フォーマット作成可 → ${hasFormat ? 'はい' : 'いいえ（要整備）'}
+                    </div>
+                    <div class="detail-item ${noOverPrice ? 'pass' : 'warning'}">
+                        <span class="icon">${noOverPrice ? '✓' : '⚠'}</span>
+                        Q6-3: 価格上乗せなし → ${noOverPrice ? 'はい' : 'いいえ（要見直し）'}
+                    </div>
+                `;
+                
+                let issues = [];
+                if (!hasEvidence) issues.push('証拠資料（請求書・仕入伝票など）の収集と保管');
+                if (!hasFormat) issues.push('総務省フォーマットに沿った証明書の作成');
+                if (!noOverPrice) issues.push('通常販売価格と返礼品価格の整合性確認・調整');
+                if (!hqInside) issues.push('本店が自治体外の場合の説明資料作成');
+                
+                nextStepsHTML = `
+                    <li><strong>以下の項目を整備してください:</strong></li>
+                    ${issues.map(issue => `<li style="margin-left: 20px;">・ ${issue}</li>`).join('')}
+                    <li>自治体・中間事業者と相談しながら、書類・運用を整えたうえで申請してください</li>
+                    <li>整備後は再度このツールで確認し、A判定を目指しましょう</li>
+                `;
+            }
+
+            // サマリーボックス
+            summaryHTML = `
+                <div class="summary-title">📊 数値サマリー</div>
+                <div class="summary-item">
+                    <span class="summary-label">総調達費用（税抜）</span>
+                    <span class="summary-value">${totalCost.toLocaleString()} 円</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">区域外費用</span>
+                    <span class="summary-value">${outsideCost.toLocaleString()} 円</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">区域内価値</span>
+                    <span class="summary-value">${insideValue.toLocaleString()} 円</span>
+                </div>
+                <div class="summary-item" style="border-top: 2px solid #333; padding-top: 15px; margin-top: 10px;">
+                    <span class="summary-label" style="font-size: 18px;">区域内価値率</span>
+                    <span class="summary-value" style="font-size: 24px; color: ${insideRate >= 50 ? '#28a745' : '#dc3545'};">${insideRate.toFixed(1)} %</span>
+                </div>
+            `;
+
+            // 結果表示
+            const resultSection = document.getElementById('resultSection');
+            resultSection.className = `result-section rank-${rank} show`;
+            document.getElementById('resultTitle').innerHTML = title;
+            document.getElementById('resultContent').innerHTML = content;
+            document.getElementById('detailsList').innerHTML = detailsHTML;
+            document.getElementById('summaryBox').innerHTML = summaryHTML;
+            document.getElementById('nextSteps').innerHTML = nextStepsHTML;
+
+            // スクロール
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
